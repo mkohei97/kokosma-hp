@@ -50,5 +50,7 @@ bn.addEventListener('scroll',mark,{passive:true});mark();
 setInterval(function(){if(document.hidden)return;i=(Math.round(bn.scrollLeft/(bn.children[0].offsetWidth+12))+1)%n;bn.scrollTo({left:i*(bn.children[0].offsetWidth+12),behavior:'smooth'})},5000);}
 })();
 </script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7a7f1709974c4963ab57aea20fc43bf5"}'></script><!-- End Cloudflare Web Analytics -->
+<script>(function(){var W='https://cocosuma-count.mk0907.workers.dev/c';document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'',b='';if(/^tel:/i.test(h))b='tel';else if(/lin\.ee|line\.me/i.test(h))b='line';else if(/my\.cocosuma\.jp|yoyaku|reserve/i.test(h))b='yoyaku';else if(/^mailto:/i.test(h))b='mail';else if(/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/i.test(h))b='map';else if(/contact\.html/i.test(h))b='contact';if(!b)return;try{navigator.sendBeacon(W,JSON.stringify({b:b,p:location.pathname}))}catch(_){}},true);})();</script>
 </body>
 </html>
