@@ -200,7 +200,7 @@ p.telno{font-size:clamp(28px,3vw,36px)!important;font-weight:900!important;lette
 @media (min-width:1181px){.gnav a:not(.cta){width:88px}.gnav a[href="ai.html"]{width:112px}.gnav a[href="consult.html"]{width:100px}}
 /* 11/17 メニューの見直し＝マスの幅を固定せず、文字の長さに合わせる（窮屈なマスをなくす）。狭いパソコンでは文字を一段小さく */
 @media (min-width:1181px){.gnav a:not(.cta),.gnav a[href]:not(.cta){width:auto!important;padding:8px 13px}.gnav a .ja,.gnav a .en{white-space:nowrap}}
-@media (min-width:1181px) and (max-width:1380px){.gnav a:not(.cta),.gnav a[href]:not(.cta){padding:8px 9px}.gnav a .ja{font-size:13.5px}.gnav a .en{font-size:9.5px;letter-spacing:.1em}}
+@media (min-width:1181px) and (max-width:1380px){.gnav a:not(.cta),.gnav a[href]:not(.cta){padding:8px 9px}.gnav a .ja{font-size:13.5px}.gnav a .en{font-size:11px;letter-spacing:.03em}}
 @media (min-width:1181px){.gnav a:not(.cta),.gnav a[href]:not(.cta){min-width:76px}}
 /* 11/18 文字を一回り大きく（松田さん「他のページが小さく感じる」）＝地の文だけを上げる。見出し・札・図の中の小さな文字は変えない（崩れ防止） */
 @media (max-width:1099px){
