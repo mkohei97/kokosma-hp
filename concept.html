@@ -25,8 +25,7 @@
 .cc .hh{display:flex;flex-direction:column;gap:20px}
 /* 最初の画面：上に写真（笑顔が切れないよう、文字は重ねない）、下に紺の面 */
 .cc .hero{padding:0;gap:0;background:var(--navy);color:#fff}
-.cc .hero .bg{position:relative;aspect-ratio:4/5;background:url(img/lp/concept_hero.webp) center 20%/cover;overflow:hidden}
-.cc .hero .bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(180deg,rgba(28,0,60,0),var(--navy))}
+.cc .hero .bg{position:relative;aspect-ratio:4/5;background:url(img/lp/concept_hero2.webp) center 75%/cover;overflow:hidden}
 .cc .hero .tx{display:flex;flex-direction:column;gap:18px;padding:8px 24px 56px}
 .cc .hero .en{color:var(--em2)}
 .cc .hero .tag{font-size:14px;font-weight:500;letter-spacing:.08em;color:rgba(255,255,255,.78)}
@@ -83,7 +82,7 @@
 .cc h1 br,.cc .pl h2 br,.cc br.sp{display:none}
 .cc p{font-size:19px}
 .cc .hero{padding:0}
-.cc .hero .bg{aspect-ratio:auto;height:min(70vh,660px);background-position:center 38%}
+.cc .hero .bg{aspect-ratio:auto;height:min(70vh,660px);background-image:url(img/lp/concept_hero2_w.webp);background-position:center 55%}
 .cc .hero .tx{padding:24px max(48px,calc((100% - 840px) / 2)) 96px}
 .cc .hero h1{font-size:46px;line-height:1.6}
 .cc .hero .tag{font-size:16px}
