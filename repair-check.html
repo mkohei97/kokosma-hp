@@ -62,7 +62,7 @@ dl.sum dt{font-size:16px;color:var(--sub)}dl.sum dd{font-weight:700;white-space:
 (()=>{
 'use strict';
 // 文の出どころ＝修理の同意書の案（2026-12-26）。同意書を直したら、ここも直す
-const VER='2026-12-28';
+const VER='2026-12-28 第3版';
 const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg>';
 const UNK='分からない';
 const IP=['17 Pro Max','17 Pro','Air','17','17e','16 Pro Max','16 Pro','16 Plus','16','16e','15 Pro Max','15 Pro','15 Plus','15','14 Pro Max','14 Pro','14 Plus','14','13 Pro Max','13 Pro','13','13 mini','12 Pro Max','12 Pro','12','12 mini','11 Pro Max','11 Pro','11','XS Max','XS','XR','X','SE（第3世代）','SE（第2世代）','8 Plus','8','7 Plus','7'].map(x=>'iPhone '+x);
@@ -81,13 +81,17 @@ const LABEL={kind:'端末',model:'機種名',sym:'症状',detail:'状態',hist:'
 // ご依頼内容が決まっているとき＝URLで渡す（例 ?m=13-pro&r=cam&s=focus&p=17800）。m機種・r修理内容・g部品・s症状・p料金（税込）・mae前払い
 const RP={lcd:'画面の交換',bat:'電池の交換',dock:'充電口の交換',cam:'背面カメラの交換'};
 const SY={focus:'カメラのピントが合わない',cam:'カメラが写らない',crack:'画面が割れた',black:'映らない・タッチが効かない',batt:'電池の減りが早い・急に落ちる',charge:'充電できない',wet:'水に濡れた',off:'電源が入らない'};
-const GR={gokan:'互換部品を​使用します。​メーカーの​純正品ではありません。',saisei:'純正の​再生品を​使用します。​新品ではありません。',tori:'別の​端末から​取り外した​純正部品を​使用します。​新品ではありません。'};
+const GR={gokan:'互換部品を​使用します。​メーカーの​純正品ではありません。',saisei:'純正の​再生品を​使用します。​新品ではありません。',tori:'別の​端末から​取り外した​純正部品を​使用します。​新品ではありません。',jun:'別の​端末から​取り外した​純正部品、​または​その​再生品を​使用します。​新品ではありません。'};
 const slug=x=>x.replace(/^iPhone /,'').toLowerCase().replace(/（第(\d)世代）/,'$1').replace(/ /g,'-');
 const FIX=(()=>{const q=new URLSearchParams(window.PRESET||location.search),m=q.get('m'),rs=(q.get('r')||'').split('.').filter(x=>RP[x]),p=parseInt(q.get('p'),10);
  if(!m||!rs.length||!(p>0&&p<300000))return null;
  const ip=IP.find(x=>slug(x)===m.toLowerCase()),mae=parseInt(q.get('mae'),10);
  return{model:ip||m.slice(0,40),ip:!!ip,parts:rs,work:rs.map(x=>RP[x]).join('、'),sym:(q.get('s')||'').split('.').map(x=>SY[x]).filter(Boolean),price:p.toLocaleString('ja-JP')+'円（税込）',grade:rs.map((x,i)=>{const g=(q.get('g')||'').split('.')[i];return GR[g]?g:(x==='cam'||x==='dock'?'tori':'gokan')}),mae:[3300,5500].includes(mae)?mae.toLocaleString('ja-JP')+'円':''}})();
-const KEY='shuri-jizen'+(FIX?':'+[FIX.model,FIX.work,FIX.price].join('|'):'');
+// 受付アプリへ届ける（10v §3）。URLに id があるときだけ。無いときは今までどおりLINEで送る
+const ID=(m=>m?m[0]:'')((new URLSearchParams(window.PRESET||location.search).get('id')||'').match(/^[A-Za-z0-9]{22}$/));
+const EP='https://script.google.com/macros/s/AKfycby8D5CVjG-akQatmxqmrtoiZtMun-T3G2daRLWrTCRqEIdByOJBr3yOpeo2bsb0QANS/exec';
+const post=async o=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(EP,{method:'POST',body:JSON.stringify(o),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
+const KEY='shuri-jizen'+(ID?':'+ID:'')+(FIX?':'+[FIX.model,FIX.work,FIX.price].join('|'):'');
 const Q=FIX?QA.filter(q=>['prog','care','bk'].includes(q.k)):QA;
 const N=Q.length; // 画面：0＝最初、1〜N＝質問、N+1＝注意事項、N+2＝送信
 let S={at:0,a:{},ok:false};
@@ -127,18 +131,18 @@ const COMMON=[
  ['メーカー保証・​携帯会社の​補償','当店で​分解すると、​メーカー保証・AppleCare・​携帯会社の​補償の​対象外と​なる​ことや、​正規修理を​受けられなくなることが​あります。'],
  ['修理に​使う​部品','互換部品は、​メーカーの​純正品ではありません。​iPhoneでは​「設定」に​「不明な​部品」などと​表示される​ことが​あり、​この​表示は​消去できません。'],
  ['防水・​防じん性能','防水シールを​新しく​貼りますが、​出荷時と​同等の​性能は​お約束できません。'],
- ['ほかの​機能への​影響','修理作業の​影響で、​まれに​顔認証・指紋認証・​おサイフケータイなどが​使用できなくなることが​あります。​受付時に​正常だった​機能に​不具合が​出た​場合は、​当店の​負担で​修理・交換します。'],
- ['料金と​前払い','料金は​機種と​部品に​よって​異なる​ため、​回答を​確認した​後に​ご案内します。​お会計は​お渡しの​ときです。​部品を​取り寄せる​場合は、​3,300円または​5,500円​（税込）の​前払いを​お願いします。​部品の​注文後に​お客様の​ご都合で​取り消す場合、​前払いは​返金いたしません。'],
- ['修理保証​（3か​月）','交換した​部品や​作業が​原因の​不具合は、​お渡し日から​3か​月間、​無料で​再修理します。​返金は​いたしません。​落下・水濡れ、​他店などでの​分解は​対象外です。']
+ ['ほかの​機能への​影響','修理作業の​影響で、​まれに​顔認証・指紋認証・​おサイフケータイなどが​使用できなくなることが​あります。​当店の​作業が​原因で​不具合が​生じた​場合は、​当店の​負担で​復旧に​努めます。​ただし、​端末の​構造上、​元の​状態に​戻せない​場合が​ある​ことを、​あらかじめご了承ください。'],
+ ['料金と​前払い','料金は​機種と​部品に​よって​異なる​ため、​回答を​確認した​後に​ご案内します。​お会計は​お渡しの​ときです。​部品を​取り寄せる​場合は、​3,300円または​5,500円​（税込）の​前払いを​お願いします。​部品の​注文後に​お客様の​ご都合で​取り消される​場合、​前払い​金の​返金は​いたしかねます。'],
+ ['修理保証​（3か​月）','交換した​部品や​作業が​原因の​不具合は、​お渡し日から​3か​月間、​無料で​再修理します。​保証は​再修理での​対応と​なり、​返金は​いたしかねます。​落下・水濡れ、​他店などでの​分解は​対象外です。']
 ];
 if(FIX){
  COMMON[2][1]=(new Set(FIX.grade).size===1?GR[FIX.grade[0]]:FIX.parts.map((x,i)=>RP[x]+'は、'+GR[FIX.grade[i]]).join(''))+(FIX.ip?'「設定」に​「不明な​部品」などと​表示される​ことが​あり、​この​表示は​消去できません。':'');
- COMMON[5]=[FIX.mae?'料金と​前払い':'料金と​お会計',`料金は${FIX.price}です。`+(FIX.mae?`部品の取り寄せのため、前払い${FIX.mae}をお願いします。`+'前払いは​料金に​充当します。​部品の​注文後に​お客様の​ご都合で​取り消す場合、​前払いは​返金いたしません。':'')+'お会計は​お渡しの​ときです。​作業中に​別の​不具合が​見つかった​場合は、​作業を​止めて​ご連絡します。​追加料金が​必要な​作業は、​ご承諾を​いただいてから​行います。'];
+ COMMON[5]=[FIX.mae?'料金と​前払い':'料金と​お会計',`料金は${FIX.price}です。`+(FIX.mae?`部品の取り寄せのため、前払い${FIX.mae}をお願いします。`+'前払いは​料金に​充当します。​部品の​注文後に​お客様の​ご都合で​取り消される​場合、​前払い​金の​返金は​いたしかねます。':'')+'お会計は​お渡しの​ときです。​作業中に​別の​不具合が​見つかった​場合は、​作業を​止めて​ご連絡します。​追加料金が​必要な​作業は、​ご承諾を​いただいてから​行います。'];
 }
 const li=([b,t])=>`<li><b>${b}</b>${t}</li>`;
 const CF=['内容に間違いはありません','違う点がある'];
 function message(){
- const a=S.a,r=[FIX?'【修理のご依頼内容の確認】':'【修理の事前確認】'];
+ const a=S.a,r=[FIX?'【修理内容・料金の確認】':'【修理の事前確認】'];
  if(FIX){r.push('機種：'+FIX.model);if(FIX.sym.length)r.push('症状：'+FIX.sym.join('、'));r.push('修理内容：'+FIX.work,'料金：'+FIX.price);if(FIX.mae)r.push('前払い：'+FIX.mae);
   r.push('ご依頼内容：'+(a.conf===CF[0]?'間違いありません':'違う点がある'+(a.diff?`（${a.diff}）`:'')));
   for(const k of ['prog','care','bk'])r.push(LABEL[k]+'：'+a[k])}
@@ -148,16 +152,32 @@ function message(){
  if(a.detail)r.push('状態：'+a.detail);
  for(const k of ['hist','prog','care','bk'])r.push(LABEL[k]+'：'+a[k]);
  if(a.wish)r.push('ご希望・ご質問：'+a.wish)}
- r.push(`修理の注意事項：確認しました（${VER}版）`);
+ r.push(`修理の注意事項：確認しました（${VER}）`);
  return clean(r.join('\n'))}
+function answer(){
+ const a=S.a,pick=(...k)=>Object.fromEntries(k.filter(x=>a[x]&&a[x].length).map(x=>[x,typeof a[x]==='string'?clean(a[x]):a[x].map(clean)]));
+ return{act:'answer',id:ID,mode:FIX?'kakunin':'jizen',agree:true,page:VER,a:FIX?{conf:a.conf===CF[0]?'ok':'diff',diff:clean(a.diff||''),...pick('prog','care','bk')}:pick('kind','model','sym','symx','detail','hist','prog','care','bk','wish')}}
+let NG=''; // 送信できなかったとき＝LINEのボタンを出す
+async function send(b){
+ const el=document.getElementById('msg');b.setAttribute('aria-disabled','true');b.textContent='送信中';el.textContent='';
+ let r=null;const o=answer();
+ for(let i=0;i<3;i++){try{r=await post(o)}catch(e){r=null}if(r&&!r.retry)break;await new Promise(f=>setTimeout(f,1500))}
+ if(r&&(r.ok||r.done)){S.sent=r.ok?1:2;draw(1);return}
+ NG=r&&!r.retry?'この​URLでは​受け付けできませんでした。​お手数ですが、​LINEで​送信してください。':'通信の​状況に​より、​送信できませんでした。​もう​一度​送信するか、​LINEで​送信してください。';draw();document.getElementById('msg').scrollIntoView({block:'center'});
+}
+const MOCHI=()=>`<h3>ご来店時の​持ち物</h3><ul class="pt"><li>修理する端末</li><li>充電ケーブル</li><li>画面ロックの​パスコード​（動作確認の​ため、​店内で​ご自身で​入力）</li><li>Apple Accountまたは​Googleアカウントの​パスワード</li></ul>`;
 function done(q){const v=S.a[q.k];return q.opt||(q.multi?(v||[]).length>0:!!(v&&String(v).trim()))}
 const foot=(next,ok)=>`<div class="foot"><button class="btn sub" id="back" type="button">戻る</button><button class="btn" id="next" type="button" aria-disabled="${!ok}">${next}</button></div>`;
 
 function draw(focus){
- save();const n=S.at;document.getElementById('bar').style.width=(n/(N+2)*100)+'%';
+ save();
+ if(S.sent){document.getElementById('bar').style.width='100%';
+  app.innerHTML=(S.sent===3?`<h2 id="h" tabindex="-1">この​URLは​受付を​終了しました</h2><p>すでに​ご回答いただいているか、​URLの​有効期限が​切れています。​ご不明な​点は、​この​URLが​届いた​トークで​ご連絡ください。</p>`:`<h2 id="h" tabindex="-1">${S.sent===1?'回答を​送信しました':'回答は​送信済みです'}</h2><p>${S.sent===1?'ご回答​ありがとう​ございます。​内容を​確認した​上で、​ご連絡いたします。':'すでに​回答を​受け付けて​おります。​内容を​変更する​場合は、​この​URLが​届いた​トークで​ご連絡ください。'}</p>`+MOCHI());
+  if(focus){scrollTo(0,0);document.getElementById('h').focus({preventScroll:true})}return}
+ const n=S.at;document.getElementById('bar').style.width=(n/(N+2)*100)+'%';
  if(n===0&&FIX){
   const a=S.a,ok=()=>a.conf===CF[0]||(a.conf===CF[1]&&!!a.diff);
-  app.innerHTML=`<h1>修理の​ご依頼内容の​確認</h1><p class="lead">ご依頼の​内容と、​修理の​前に​知っていただきたい​ことを​ご確認ください。</p>
+  app.innerHTML=`<h1>修理内容・料金の​ご確認</h1><p class="lead">ご依頼いただいた​修理の​内容と​料金です。​お間違いが​ないか​ご確認ください。​次の​画面から、​3つの​質問と​修理の​注意事項を​ご案内します。</p>
   <dl class="about fx"><div><dt>機種</dt><dd>${esc(FIX.model)}</dd></div>${FIX.sym.length?`<div><dt>症状</dt><dd>${FIX.sym.join('、')}</dd></div>`:''}<div><dt>修理内容</dt><dd>${FIX.work}</dd></div><div><dt>料金</dt><dd><b>${FIX.price}</b></dd></div>${FIX.mae?`<div><dt>前払い</dt><dd>${FIX.mae}</dd></div>`:''}</dl>
   <div class="opts" role="radiogroup" aria-label="ご依頼内容の確認" style="margin-top:28px">${CF.map(o=>`<button class="opt" type="button" data-v="${o}" role="radio" aria-checked="${a.conf===o}"><span class="m">${CHECK}</span><span>${o}</span></button>`).join('')}</div>
   <div class="fld" id="df" ${a.conf===CF[1]?'':'hidden'}><label for="dx">違う点</label><input id="dx" type="text" maxlength="100" value="${esc(a.diff||'')}"></div>
@@ -166,8 +186,8 @@ function draw(focus){
   app.querySelectorAll('[data-v]').forEach(e=>e.onclick=()=>{a.conf=e.dataset.v;app.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-checked',String(x===e)));document.getElementById('df').hidden=a.conf!==CF[1];if(a.conf===CF[0])delete a.diff;u()});
   document.getElementById('dx').oninput=e=>{a.diff=e.target.value.trim();u()};
  }else if(n===0){
-  app.innerHTML=`<h1>修理の​事前確認</h1><p class="lead">ご来店の​前に、​端末の​機種と​症状を​お聞きします。​修理の​前に​知っていただきたいことも、​あわせて​ご確認ください。</p>
-  <dl class="about"><div><dt>質問の数</dt><dd>${N}問</dd></div><div><dt>回答の送信</dt><dd>最後の​画面から、​LINEで​送信</dd></div><div><dt>入力しないもの</dt><dd>パスコード・パスワード・暗証番号</dd></div></dl>
+  app.innerHTML=`<h1>修理の​事前確認</h1><p class="lead">ご来店前に、​スマートフォンの​機種と​症状を​お聞かせ​ください。​修理の​注意事項も​ご案内します。</p>
+  <dl class="about"><div><dt>質問の数</dt><dd>${N}問</dd></div><div><dt>回答の方法</dt><dd>${ID?'最後の​画面で​回答を​確認し、​送信':'最後の​画面で​回答を​確認し、​LINEで​送信'}</dd></div></dl>
   <div class="foot one"><button class="btn" id="next" type="button">開始する</button></div>`;
  }else if(n<=N){
   const q=Q[n-1],a=S.a;let b='';
@@ -197,20 +217,23 @@ function draw(focus){
   const m=message(),rows=m.split('\n').slice(1).join('\n').split(/\n(?=[^\n：]{1,14}：)/).map(l=>{const i=l.indexOf('：');return[l.slice(0,i),l.slice(i+1)]});
   const oa=/[?&]to=cocosuma/.test(location.search),u=oa?'https://line.me/R/oaMessage/%40cocosuma/?'+encodeURIComponent(m):'https://line.me/R/share?text='+encodeURIComponent(m);
   app.innerHTML=`<h2 id="h" tabindex="-1">回答の​確認と​送信</h2><dl class="sum">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-  <p>${oa?'「LINEで​送信」を​タップすると、​ここスマの​LINEに​回答が​入力されます。​送信ボタンを​タップしてください。':'「LINEで​送信」を​タップし、​この​ページの​URLが​届いた​トークを​選んで​送信してください。'}</p>
-  <div class="send"><a class="btn" id="line" href="${u}" target="_blank" rel="noopener">LINEで送信</a><button class="btn sub" id="copy" type="button">回答をコピー</button></div><p class="msg" id="msg" role="status"></p>
-  <h3>ご来店時の​持ち物</h3><ul class="pt"><li>修理する端末</li><li>充電ケーブル</li><li>画面ロックの​パスコード​（動作確認の​ため、​店内で​ご自身で​入力）</li><li>Apple Accountまたは​Googleアカウントの​パスワード</li></ul>
+  ${ID?`<p>「送信」を​タップすると、​回答が​当店に​届きます。​回答は​修理の​ご案内の​ために​保存し、​ご依頼に​至らなかった​場合は​90日後に​削除します。</p><div class="send"><button class="btn" id="go" type="button">送信</button></div><p class="msg" id="msg" role="status">${NG}</p>`:''}
+  ${!ID||NG?`${ID?'':`<p>${oa?'「LINEで​送信」を​タップすると、​ここスマの​LINEに​回答が​入力されます。​送信ボタンを​タップしてください。':'「LINEで​送信」を​タップし、​この​ページの​URLが​届いた​トークを​選んで​送信してください。'}</p>`}
+  <div class="send"><a class="btn${ID?' sub':''}" id="line" href="${u}" target="_blank" rel="noopener">LINEで送信</a><button class="btn sub" id="copy" type="button">回答をコピー</button></div>${ID?'':'<p class="msg" id="msg" role="status"></p>'}`:''}
+  ${MOCHI()}
   <div class="foot one"><button class="btn sub" id="back" type="button">戻る</button></div>`;
-  document.getElementById('copy').onclick=async()=>{const el=document.getElementById('msg');let ok=false;
+  const go=document.getElementById('go');if(go)go.onclick=()=>{if(go.getAttribute('aria-disabled')!=='true')send(go)};
+  const cp=document.getElementById('copy');if(cp)cp.onclick=async()=>{const el=document.getElementById('msg');let ok=false;
    try{await navigator.clipboard.writeText(m);ok=true}catch(e){const t=document.createElement('textarea');t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}
    el.textContent=ok?'コピーしました。LINEのトークに貼り付けて送信してください。':'コピーできませんでした。「LINEで送信」をお使いください。'};
  }
  const nx=document.getElementById('next'),bk=document.getElementById('back');
  if(nx)nx.onclick=()=>{if(nx.getAttribute('aria-disabled')==='true')return;S.at++;draw(1)};
- if(bk)bk.onclick=()=>{S.at--;draw(1)};
+ if(bk)bk.onclick=()=>{NG='';S.at--;draw(1)};
  if(focus){scrollTo(0,0);const h=document.getElementById('h');if(h)h.focus({preventScroll:true})}
 }
 draw();
+if(ID&&!S.sent)post({act:'state',id:ID}).then(r=>{if(r&&r.ok&&r.open===false){S.sent=3;draw()}}).catch(()=>{});
 })();
 </script>
 </body></html>
